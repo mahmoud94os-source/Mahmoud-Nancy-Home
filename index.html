@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ميزانية البيت 2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary:#0d9488; --dark:#0f766e; --soft:#ccfbf1; --bg:#f0fdfa; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+    * { box-sizing:border-box; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:84px; }
+    .header { background:linear-gradient(135deg,#0d9488,#14b8a6); color:#fff; padding:14px 16px; border-bottom-left-radius:24px; border-bottom-right-radius:24px; position:sticky; top:0; z-index:20; box-shadow:0 4px 16px rgba(13,148,136,0.22); }
+    .header-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .brand { display:flex; align-items:center; gap:8px; }
+    .brand img { width:38px; height:38px; border-radius:12px; border:2px solid rgba(255,255,255,0.8); object-fit:cover; background:#fff; }
+    .header h1 { margin:0; font-size:17px; font-weight:800; white-space:nowrap; }
+    .hdr-right { display:flex; align-items:center; gap:6px; }
+    .month-select { width:auto; min-width:104px; background:rgba(255,255,255,0.25); color:#fff; border:1px solid rgba(255,255,255,0.5); border-radius:12px; padding:5px 8px; font-size:13px; font-weight:700; }
+    .month-select option { color:#0f172a; }
+    .icon-btn { background:rgba(255,255,255,0.2); border:none; color:#fff; width:34px; height:34px; border-radius:10px; font-size:16px; cursor:pointer; }
+    .install-bar { display:none; background:#0f172a; color:#fff; padding:10px 14px; margin:12px 14px 0; border-radius:14px; justify-content:space-between; align-items:center; gap:10px; font-size:13px; font-weight:700; }
+    .install-bar button { background:#14b8a6; color:#fff; border:none; padding:6px 14px; border-radius:10px; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .container { padding:14px; max-width:560px; margin:0 auto; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .kpi { background:var(--card); border-radius:18px; padding:14px; box-shadow:0 2px 10px rgba(15,23,42,0.05); }
+    .kpi.full { grid-column:span 2; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; }
+    .kpi .label { font-size:12px; color:var(--muted); font-weight:600; }
+    .kpi.full .label { color:rgba(255,255,255,0.88); }
+    .kpi .value { font-size:22px; font-weight:800; margin-top:2px; }
+    .card { background:var(--card); border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 2px 10px rgba(15,23,42,0.05); }
+    .card h2 { margin:0 0 12px; font-size:16px; font-weight:800; color:var(--dark); }
+    .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .card-head h2 { margin:0; }
+    .cat-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--border); }
+    .cat-bar-wrap { flex:1; margin:0 10px; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+    .cat-bar { height:100%; background:var(--primary); border-radius:99px; }
+    label.fl { display:block; font-size:13px; font-weight:700; margin:10px 0 4px; }
+    input, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; font-size:14px; background:#fff; }
+    .btn { width:100%; margin-top:14px; padding:12px; border:none; border-radius:14px; background:linear-gradient(135deg,#0d9488,#14b8a6); color:#fff; font-size:15px; font-weight:800; cursor:pointer; }
+    .btn:disabled { opacity:0.6; }
+    .btn-sm { padding:6px 12px; border-radius:10px; border:none; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-add { background:var(--primary); color:#fff; }
+    .btn-edit { background:#e0f2fe; color:#0369a1; }
+    .btn-row { display:flex; gap:8px; margin-top:12px; }
+    .btn-row .btn { margin-top:0; }
+    .btn-danger { background:#ef4444; }
+    .btn-gray { background:#e2e8f0; color:#334155; }
+    .list-item { display:flex; justify-content:space-between; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--border); gap:8px; }
+    .list-item.expired { background:#fee2e2; margin:4px -8px; padding:10px 8px; border-radius:12px; border-bottom:none; }
+    .list-title { font-weight:700; font-size:14px; }
+    .list-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+    .list-end { font-size:11px; color:#b45309; font-weight:700; margin-top:2px; }
+    .list-item.expired .list-end { color:#b91c1c; }
+    .actions { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+    .status-sel { width:auto; padding:4px 8px; font-size:12px; font-weight:700; border-radius:99px; border:none; }
+    .st-paid { background:#dcfce7; color:#16a34a; }
+    .st-wait { background:#fef3c7; color:#d97706; }
+    .st-no { background:#fee2e2; color:#b91c1c; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex; justify-content:space-around; padding:8px 6px 12px; border-top:1px solid var(--border); z-index:30; }
+    .nav-btn { background:none; border:none; color:var(--muted); font-size:12px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:4px 10px; border-radius:12px; }
+    .nav-btn.active { color:var(--primary); background:var(--soft); }
+    .toast { position:fixed; bottom:86px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:99px; font-size:13px; font-weight:700; display:none; z-index:200; white-space:nowrap; }
+    .loader { text-align:center; padding:30px; color:var(--muted); font-weight:700; }
+    .modal-bg { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15,23,42,0.45); display:none; align-items:flex-end; justify-content:center; z-index:100; }
+    .modal-bg.open { display:flex; }
+    .modal { background:#fff; width:100%; max-width:560px; border-top-left-radius:24px; border-top-right-radius:24px; padding:18px 16px 24px; max-height:90vh; overflow-y:auto; }
+    .modal h3 { margin:0 0 10px; font-size:17px; font-weight:800; color:var(--dark); }
+    .toggle-row { display:flex; gap:8px; margin-top:8px; }
+    .toggle-btn { flex:1; padding:9px; border-radius:10px; border:1.5px solid var(--border); background:#fff; font-weight:700; cursor:pointer; }
+    .toggle-btn.active-plus { background:#dcfce7; border-color:#16a34a; color:#16a34a; }
+    .toggle-btn.active-minus { background:#fee2e2; border-color:#ef4444; color:#b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-row">
+      <div class="brand">
+        <img src="icon-192.png" alt="logo">
+        <h1>ميزانية البيت</h1>
+      </div>
+      <div class="hdr-right">
+        <select id="monthSelector" class="month-select" onchange="loadData()"></select>
+        <button class="icon-btn" onclick="openApiModal()" title="إعداد الرابط">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installBar" class="install-bar">
+    <span>ثبّت التطبيق على شاشة موبايلك</span>
+    <button onclick="installPWA()">تثبيت</button>
+  </div>
+
+  <div class="container">
+    <div id="tab-home" class="section active">
+      <div id="homeLoader" class="loader">جاري تحميل البيانات...</div>
+      <div id="homeContent" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi full"><div class="label">صافي المتبقي للمنزل</div><div class="value" id="kpiRemaining">0 ج.م</div></div>
+          <div class="kpi"><div class="label">إجمالي الدخل</div><div class="value" id="kpiIncome" style="color:#16a34a;">0</div></div>
+          <div class="kpi"><div class="label">الالتزامات السارية</div><div class="value" id="kpiObligations" style="color:#ea580c;">0</div></div>
+          <div class="kpi"><div class="label">المصروفات اليومية</div><div class="value" id="kpiExpenses" style="color:#2563eb;">0</div></div>
+          <div class="kpi"><div class="label">إجمالي المدخرات</div><div class="value" id="kpiSavings" style="color:#0d9488;">0</div></div>
+        </div>
+        <div class="card"><h2>المصروفات حسب البند</h2><div id="catBreakdown"></div></div>
+        <div class="card"><h2>مصروفات الشهر (اضغط تعديل)</h2><div id="recentExpensesList"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-add" class="section">
+      <div class="card">
+        <h2>إضافة مصروف جديد</h2>
+        <label class="fl">تاريخ العملية</label><input type="date" id="expDate">
+        <label class="fl">يُخصم من مرتب شهر</label><select id="expMonth"></select>
+        <label class="fl">بواسطة</label><select id="expPerson"></select>
+        <label class="fl">البند</label><select id="expCategory"></select>
+        <label class="fl">المبلغ (ج.م)</label><input type="number" id="expAmount" inputmode="decimal" placeholder="مثال: 250">
+        <label class="fl">تفاصيل / ملاحظات</label><input type="text" id="expNote" placeholder="اختياري">
+        <button class="btn" id="btnSaveExp" onclick="submitExpense()">حفظ المصروف</button>
+      </div>
+    </div>
+
+    <div id="tab-obligations" class="section">
+      <div class="card">
+        <div class="card-head">
+          <h2>الالتزامات والأقساط</h2>
+          <button class="btn-sm btn-add" onclick="openOblModal(null)">+ التزام جديد</button>
+        </div>
+        <div id="obligationsList"></div>
+      </div>
+    </div>
+
+    <div id="tab-savings" class="section">
+      <div class="card" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;">
+        <div style="font-size:13px;">إجمالي كل المدخرات</div>
+        <div id="savGrandTotal" style="font-size:28px;font-weight:800;">0 ج.م</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>الأرصدة حسب النوع</h2>
+          <button class="btn-sm btn-add" onclick="openSavModal(null)">+ إضافة / سحب</button>
+        </div>
+        <div id="savingsBreakdown"></div>
+      </div>
+      <div class="card">
+        <h2>سجل المدخرات (تعديل / حذف)</h2>
+        <div id="savingsEntriesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="apiModal" class="modal-bg">
+    <div class="modal">
+      <h3>ربط التطبيق بشيت جوجل</h3>
+      <p style="font-size:13px;color:#475569;margin-top:0;">الصق رابط <b>Web app URL</b> اللي طلعلك من Google Apps Script (مرة واحدة فقط):</p>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr">
+      <button class="btn" onclick="saveApiUrl()">حفظ واتصال</button>
+      <div class="btn-row"><button class="btn btn-gray" onclick="closeModal('apiModal')">إغلاق</button></div>
+    </div>
+  </div>
+
+  <div id="expModal" class="modal-bg">
+    <div class="modal">
+      <h3>تعديل المصروف</h3>
+      <input type="hidden" id="editExpRow">
+      <label class="fl">التاريخ</label><input type="date" id="editExpDate">
+      <label class="fl">شهر المرتب</label><select id="editExpMonth"></select>
+      <label class="fl">بواسطة</label><select id="editExpPerson"></select>
+      <label class="fl">البند</label><select id="editExpCategory"></select>
+      <label class="fl">المبلغ</label><input type="number" id="editExpAmount" inputmode="decimal">
+      <label class="fl">ملاحظات</label><input type="text" id="editExpNote">
+      <button class="btn" onclick="saveEditExpense()">حفظ التعديل</button>
+      <div class="btn-row">
+        <button class="btn btn-danger" onclick="removeExpense()">حذف المصروف</button>
+        <button class="btn btn-gray" onclick="closeModal('expModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="oblModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="oblModalTitle">إضافة التزام</h3>
+      <input type="hidden" id="editOblRow">
+      <label class="fl">اسم الالتزام</label><input type="text" id="editOblName" placeholder="مثال: قسط جديد">
+      <label class="fl">المبلغ الشهري</label><input type="number" id="editOblAmount" inputmode="decimal">
+      <label class="fl">تاريخ البداية</label><input type="date" id="editOblStart">
+      <label class="fl">تاريخ النهاية (اتركه فاضي لو مستمر)</label><input type="date" id="editOblEnd">
+      <label class="fl">حالة الدفع</label>
+      <select id="editOblStatus">
+        <option value="قيد الانتظار">قيد الانتظار</option>
+        <option value="تم">تم</option>
+        <option value="لأ">لأ</option>
+      </select>
+      <label class="fl">ملاحظات</label><input type="text" id="editOblNote">
+      <button class="btn" onclick="saveObligation()">حفظ</button>
+      <div class="btn-row">
+        <button class="btn btn-danger" id="btnDelObl" onclick="removeObligation()">حذف الالتزام</button>
+        <button class="btn btn-gray" onclick="closeModal('oblModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="savModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="savModalTitle">إضافة مدخر</h3>
+      <input type="hidden" id="editSavRow">
+      <div class="toggle-row">
+        <button type="button" id="tgPlus" class="toggle-btn active-plus" onclick="setSavSign(1)">+ إضافة</button>
+        <button type="button" id="tgMinus" class="toggle-btn" onclick="setSavSign(-1)">- خصم / سحب</button>
+      </div>
+      <label class="fl">التاريخ</label><input type="date" id="editSavDate">
+      <label class="fl">نوع المدخر</label><select id="editSavType"></select>
+      <label class="fl">المبلغ</label><input type="number" id="editSavAmount" inputmode="decimal" placeholder="مثال: 5000">
+      <label class="fl">ملاحظات</label><input type="text" id="editSavNote">
+      <button class="btn" onclick="saveSaving()">حفظ</button>
+      <div class="btn-row">
+        <button class="btn btn-danger" id="btnDelSav" onclick="removeSaving()">حذف السطر</button>
+        <button class="btn btn-gray" onclick="closeModal('savModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)"><span>📊</span>الرئيسية</button>
+    <button class="nav-btn" onclick="switchTab('add', this)"><span>➕</span>مصروف</button>
+    <button class="nav-btn" onclick="switchTab('obligations', this)"><span>📅</span>الالتزامات</button>
+    <button class="nav-btn" onclick="switchTab('savings', this)"><span>💰</span>المدخرات</button>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var CFG = {
+      categories: ['منزل', 'ادوية', 'صيانة', 'مواصلات', 'ترفيه', 'هدايا', 'اخري'],
+      people: ['محمود', 'نانسي'],
+      months: ['2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'],
+      savingsTypes: ['مدخرات اخري','حساب البنك الاهلي','شهادة البنك الاهلي','وديعة البنك الاهلي','شهادة CIB','فوائد شهادة CIB','مدخرات CIB','ثاندر']
+    };
+    var APP_DATA = null;
+    var SAV_SIGN = 1;
+    var deferredPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBar').style.display = 'flex';
+    });
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function() {
+        deferredPrompt = null;
+        document.getElementById('installBar').style.display = 'none';
+      });
+    }
+
+    function getApiUrl() { return localStorage.getItem('BUDGET_API_URL') || ''; }
+    function openApiModal() {
+      document.getElementById('apiUrlInput').value = getApiUrl();
+      document.getElementById('apiModal').className = 'modal-bg open';
+    }
+    function saveApiUrl() {
+      var u = document.getElementById('apiUrlInput').value.trim();
+      if (!u || u.indexOf('script.google.com') === -1) {
+        showToast('اكتب رابط Apps Script صحيح'); return;
+      }
+      localStorage.setItem('BUDGET_API_URL', u);
+      closeModal('apiModal');
+      showToast('تم حفظ الرابط ✓');
+      loadData();
+    }
+
+    function apiGet(month) {
+      var url = getApiUrl() + '?month=' + encodeURIComponent(month) + '&t=' + Date.now();
+      return fetch(url).then(function(r) { return r.json(); });
+    }
+    function apiPost(payload) {
+      return fetch(getApiUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function(r) { return r.json(); });
+    }
+
+    function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.innerText = msg; t.style.display = 'block';
+      setTimeout(function() { t.style.display = 'none'; }, 2500);
+    }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function getTodayISO() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+    function getSmartMonth() {
+      var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+      if (d.getDate() >= 25) { m++; if (m > 12) { m = 1; y++; } }
+      var s = y + '-' + pad2(m);
+      return CFG.months.indexOf(s) >= 0 ? s : '2027-01';
+    }
+    function fillSelect(id, items, selected) {
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var sel = items[i] === selected ? ' selected' : '';
+        html += '<option value="' + items[i] + '"' + sel + '>' + items[i] + '</option>';
+      }
+      document.getElementById(id).innerHTML = html;
+    }
+    function switchTab(name, btn) {
+      var secs = document.querySelectorAll('.section');
+      for (var i = 0; i < secs.length; i++) secs[i].className = 'section';
+      document.getElementById('tab-' + name).className = 'section active';
+      var btns = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < btns.length; j++) btns[j].className = 'nav-btn';
+      btn.className = 'nav-btn active';
+      window.scrollTo(0, 0);
+    }
+    function closeModal(id) { document.getElementById(id).className = 'modal-bg'; }
+    function setSavSign(s) {
+      SAV_SIGN = s;
+      document.getElementById('tgPlus').className = s === 1 ? 'toggle-btn active-plus' : 'toggle-btn';
+      document.getElementById('tgMinus').className = s === -1 ? 'toggle-btn active-minus' : 'toggle-btn';
+    }
+
+    function initApp() {
+      document.getElementById('expDate').value = getTodayISO();
+      var smart = getSmartMonth();
+      fillSelect('monthSelector', CFG.months, smart);
+      fillSelect('expMonth', CFG.months, smart);
+      fillSelect('editExpMonth', CFG.months, smart);
+      fillSelect('expPerson', CFG.people, CFG.people[0]);
+      fillSelect('editExpPerson', CFG.people, CFG.people[0]);
+      fillSelect('expCategory', CFG.categories, CFG.categories[0]);
+      fillSelect('editExpCategory', CFG.categories, CFG.categories[0]);
+      fillSelect('editSavType', CFG.savingsTypes, CFG.savingsTypes[0]);
+      if (!getApiUrl()) {
+        document.getElementById('homeLoader').innerText = 'اضغط ⚙️ فوق لإدخال رابط الشيت لأول مرة';
+        openApiModal();
+      } else {
+        loadData();
+      }
+    }
+
+    function loadData() {
+      if (!getApiUrl()) { openApiModal(); return; }
+      var month = document.getElementById('monthSelector').value || '2027-01';
+      var loader = document.getElementById('homeLoader');
+      loader.style.display = 'block';
+      loader.innerText = 'جاري تحميل البيانات...';
+      document.getElementById('homeContent').style.display = 'none';
+      apiGet(month).then(function(res) {
+        if (!res.ok) throw new Error(res.error || 'خطأ في التحميل');
+        APP_DATA = res.data;
+        renderDashboard(res.data);
+        loader.style.display = 'none';
+        document.getElementById('homeContent').style.display = 'block';
+      }).catch(function(err) {
+        loader.innerText = 'خطأ: ' + (err && err.message ? err.message : err);
+      });
+    }
+
+    function renderDashboard(d) {
+      document.getElementById('kpiRemaining').innerText = fmt(d.remaining) + ' ج.م';
+      document.getElementById('kpiIncome').innerText = fmt(d.income);
+      document.getElementById('kpiObligations').innerText = fmt(d.activeObligationsTotal);
+      document.getElementById('kpiExpenses').innerText = fmt(d.expensesTotal);
+      document.getElementById('kpiSavings').innerText = fmt(d.grandSavings);
+      document.getElementById('savGrandTotal').innerText = fmt(d.grandSavings) + ' ج.م';
+
+      var maxCat = 1;
+      for (var k in d.categoryTotals) { if (d.categoryTotals[k] > maxCat) maxCat = d.categoryTotals[k]; }
+      var catHtml = '';
+      for (var c in d.categoryTotals) {
+        var v = d.categoryTotals[c];
+        catHtml += '<div class="cat-row"><span style="min-width:70px;font-weight:700;font-size:13px;">' + c + '</span>';
+        catHtml += '<div class="cat-bar-wrap"><div class="cat-bar" style="width:' + Math.round((v / maxCat) * 100) + '%"></div></div>';
+        catHtml += '<span style="min-width:55px;text-align:left;font-weight:700;font-size:13px;">' + fmt(v) + '</span></div>';
+      }
+      document.getElementById('catBreakdown').innerHTML = catHtml;
+
+      var expHtml = '';
+      if (!d.recentExpenses || !d.recentExpenses.length) {
+        expHtml = '<div style="text-align:center;color:#94a3b8;font-size:13px;">مفيش مصروفات مسجلة للشهر ده</div>';
+      } else {
+        for (var i = 0; i < d.recentExpenses.length; i++) {
+          var e = d.recentExpenses[i];
+          var note = e.note ? ' - ' + e.note : '';
+          expHtml += '<div class="list-item"><div><div class="list-title">' + e.category + note + '</div>';
+          expHtml += '<div class="list-sub">' + e.date + ' • ' + e.person + '</div></div>';
+          expHtml += '<div class="actions"><div style="font-weight:800;color:#ea580c;">' + fmt(e.amount) + '</div>';
+          expHtml += '<button class="btn-sm btn-edit" onclick="openExpModal(' + i + ')">تعديل</button></div></div>';
+        }
+      }
+      document.getElementById('recentExpensesList').innerHTML = expHtml;
+
+      var oblHtml = '';
+      for (var j = 0; j < d.obligations.length; j++) {
+        var o = d.obligations[j];
+        var cls = o.isExpired ? 'list-item expired' : 'list-item';
+        var stCls = o.paidStatus === 'تم' ? 'st-paid' : (o.paidStatus === 'لأ' ? 'st-no' : 'st-wait');
+        var endHtml = o.end ? '<div class="list-end">تاريخ النهاية: ' + o.end + (o.isExpired ? ' (منتهي)' : '') + '</div>' : '';
+        var noteHtml = o.note ? '<div class="list-sub">' + o.note + '</div>' : '';
+        oblHtml += '<div class="' + cls + '"><div><div class="list-title">' + o.name + '</div>';
+        oblHtml += '<div class="list-sub">' + fmt(o.amount) + ' ج.م</div>' + endHtml + noteHtml + '</div>';
+        oblHtml += '<div class="actions"><select class="status-sel ' + stCls + '" onchange="changeOblStatus(' + o.rowIndex + ', this.value)">';
+        oblHtml += '<option value="قيد الانتظار"' + (o.paidStatus === 'قيد الانتظار' ? ' selected' : '') + '>قيد الانتظار</option>';
+        oblHtml += '<option value="تم"' + (o.paidStatus === 'تم' ? ' selected' : '') + '>تم</option>';
+        oblHtml += '<option value="لأ"' + (o.paidStatus === 'لأ' ? ' selected' : '') + '>لأ</option>';
+        oblHtml += '</select><button class="btn-sm btn-edit" onclick="openOblModal(' + j + ')">تعديل</button></div></div>';
+      }
+      document.getElementById('obligationsList').innerHTML = oblHtml;
+
+      var savSumHtml = '';
+      for (var t in d.savingsTotals) {
+        savSumHtml += '<div class="list-item"><div class="list-title">' + t + '</div>';
+        savSumHtml += '<div style="font-weight:800;color:#0d9488;">' + fmt(d.savingsTotals[t]) + ' ج.م</div></div>';
+      }
+      document.getElementById('savingsBreakdown').innerHTML = savSumHtml;
+
+      var savListHtml = '';
+      if (!d.savingsEntries || !d.savingsEntries.length) {
+        savListHtml = '<div style="text-align:center;color:#94a3b8;font-size:13px;">لا توجد عمليات مسجلة</div>';
+      } else {
+        for (var s = 0; s < d.savingsEntries.length; s++) {
+          var se = d.savingsEntries[s];
+          var sColor = se.amount < 0 ? '#ef4444' : '#0d9488';
+          var sNote = se.note ? ' - ' + se.note : '';
+          savListHtml += '<div class="list-item"><div><div class="list-title">' + se.type + '</div>';
+          savListHtml += '<div class="list-sub">' + se.date + sNote + '</div></div>';
+          savListHtml += '<div class="actions"><div style="font-weight:800;color:' + sColor + ';">' + fmt(se.amount) + '</div>';
+          savListHtml += '<button class="btn-sm btn-edit" onclick="openSavModal(' + s + ')">تعديل</button></div></div>';
+        }
+      }
+      document.getElementById('savingsEntriesList').innerHTML = savListHtml;
+    }
+
+    function submitExpense() {
+      var btn = document.getElementById('btnSaveExp');
+      var payload = {
+        action: 'addExpense',
+        date: document.getElementById('expDate').value,
+        month: document.getElementById('expMonth').value,
+        person: document.getElementById('expPerson').value,
+        category: document.getElementById('expCategory').value,
+        amount: document.getElementById('expAmount').value,
+        note: document.getElementById('expNote').value.trim()
+      };
+      if (!payload.date || !payload.amount || Number(payload.amount) <= 0) { showToast('اكتب التاريخ ومبلغ صحيح'); return; }
+      btn.disabled = true; btn.innerText = 'جاري الحفظ...';
+      apiPost(payload).then(function(res) {
+        if (!res.ok) throw new Error(res.error);
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expNote').value = '';
+        showToast('تم حفظ المصروف ✓'); loadData();
+      }).catch(function(err) { showToast('خطأ: ' + err.message); })
+        .finally(function() { btn.disabled = false; btn.innerText = 'حفظ المصروف'; });
+    }
+
+    function openExpModal(idx) {
+      var e = APP_DATA.recentExpenses[idx];
+      document.getElementById('editExpRow').value = e.rowIndex;
+      document.getElementById('editExpDate').value = e.date;
+      document.getElementById('editExpMonth').value = e.month;
+      document.getElementById('editExpPerson').value = e.person;
+      document.getElementById('editExpCategory').value = e.category;
+      document.getElementById('editExpAmount').value = e.amount;
+      document.getElementById('editExpNote').value = e.note || '';
+      document.getElementById('expModal').className = 'modal-bg open';
+    }
+    function saveEditExpense() {
+      var p = {
+        action: 'updateExpense',
+        rowIndex: Number(document.getElementById('editExpRow').value),
+        date: document.getElementById('editExpDate').value,
+        month: document.getElementById('editExpMonth').value,
+        person: document.getElementById('editExpPerson').value,
+        category: document.getElementById('editExpCategory').value,
+        amount: document.getElementById('editExpAmount').value,
+        note: document.getElementById('editExpNote').value.trim()
+      };
+      apiPost(p).then(function(r) { if (!r.ok) throw new Error(r.error); closeModal('expModal'); showToast('تم التعديل ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+    function removeExpense() {
+      var row = Number(document.getElementById('editExpRow').value);
+      apiPost({ action: 'deleteExpense', rowIndex: row })
+        .then(function(r) { if (!r.ok) throw new Error(r.error); closeModal('expModal'); showToast('تم الحذف ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+
+    function changeOblStatus(rowIndex, status) {
+      apiPost({ action: 'setObligationPaid', rowIndex: rowIndex, status: status })
+        .then(function(r) { if (!r.ok) throw new Error(r.error); showToast('تم تحديث الحالة ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+    function openOblModal(idx) {
+      if (idx === null) {
+        document.getElementById('oblModalTitle').innerText = 'إضافة التزام جديد';
+        document.getElementById('editOblRow').value = '';
+        document.getElementById('editOblName').value = '';
+        document.getElementById('editOblAmount').value = '';
+        document.getElementById('editOblStart').value = getTodayISO();
+        document.getElementById('editOblEnd').value = '';
+        document.getElementById('editOblStatus').value = 'قيد الانتظار';
+        document.getElementById('editOblNote').value = '';
+        document.getElementById('btnDelObl').style.display = 'none';
+      } else {
+        var o = APP_DATA.obligations[idx];
+        document.getElementById('oblModalTitle').innerText = 'تعديل الالتزام';
+        document.getElementById('editOblRow').value = o.rowIndex;
+        document.getElementById('editOblName').value = o.name;
+        document.getElementById('editOblAmount').value = o.amount;
+        document.getElementById('editOblStart').value = o.start;
+        document.getElementById('editOblEnd').value = o.end;
+        document.getElementById('editOblStatus').value = o.paidStatus || 'قيد الانتظار';
+        document.getElementById('editOblNote').value = o.note || '';
+        document.getElementById('btnDelObl').style.display = 'block';
+      }
+      document.getElementById('oblModal').className = 'modal-bg open';
+    }
+    function saveObligation() {
+      var row = document.getElementById('editOblRow').value;
+      var p = {
+        action: row ? 'updateObligation' : 'addObligation',
+        rowIndex: row ? Number(row) : null,
+        name: document.getElementById('editOblName').value.trim(),
+        amount: document.getElementById('editOblAmount').value,
+        start: document.getElementById('editOblStart').value,
+        end: document.getElementById('editOblEnd').value,
+        paidStatus: document.getElementById('editOblStatus').value,
+        note: document.getElementById('editOblNote').value.trim()
+      };
+      if (!p.name || p.amount === '') { showToast('اكتب اسم الالتزام والمبلغ'); return; }
+      apiPost(p).then(function(r) { if (!r.ok) throw new Error(r.error); closeModal('oblModal'); showToast('تم الحفظ ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+    function removeObligation() {
+      var row = Number(document.getElementById('editOblRow').value);
+      apiPost({ action: 'deleteObligation', rowIndex: row })
+        .then(function(r) { if (!r.ok) throw new Error(r.error); closeModal('oblModal'); showToast('تم الحذف ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+
+    function openSavModal(idx) {
+      if (idx === null) {
+        document.getElementById('savModalTitle').innerText = 'إضافة / خصم مدخر';
+        document.getElementById('editSavRow').value = '';
+        document.getElementById('editSavDate').value = getTodayISO();
+        document.getElementById('editSavType').value = CFG.savingsTypes[0];
+        document.getElementById('editSavAmount').value = '';
+        document.getElementById('editSavNote').value = '';
+        setSavSign(1);
+        document.getElementById('btnDelSav').style.display = 'none';
+      } else {
+        var se = APP_DATA.savingsEntries[idx];
+        document.getElementById('savModalTitle').innerText = 'تعديل المدخر';
+        document.getElementById('editSavRow').value = se.rowIndex;
+        document.getElementById('editSavDate').value = se.date;
+        document.getElementById('editSavType').value = se.type;
+        document.getElementById('editSavAmount').value = Math.abs(se.amount);
+        document.getElementById('editSavNote').value = se.note || '';
+        setSavSign(se.amount < 0 ? -1 : 1);
+        document.getElementById('btnDelSav').style.display = 'block';
+      }
+      document.getElementById('savModal').className = 'modal-bg open';
+    }
+    function saveSaving() {
+      var row = document.getElementById('editSavRow').value;
+      var rawAmt = Math.abs(Number(document.getElementById('editSavAmount').value));
+      if (!rawAmt || isNaN(rawAmt)) { showToast('اكتب مبلغ صحيح'); return; }
+      var p = {
+        action: row ? 'updateSaving' : 'addSaving',
+        rowIndex: row ? Number(row) : null,
+        date: document.getElementById('editSavDate').value,
+        type: document.getElementById('editSavType').value,
+        amount: rawAmt * SAV_SIGN,
+        note: document.getElementById('editSavNote').value.trim()
+      };
+      apiPost(p).then(function(r) { if (!r.ok) throw new Error(r.error); closeModal('savModal'); showToast('تم الحفظ ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+    function removeSaving() {
+      var row = Number(document.getElementById('editSavRow').value);
+      apiPost({ action: 'deleteSaving', rowIndex: row })
+        .then(function(r) { if (!r.ok) throw new Error(r.error); closeModal('savModal'); showToast('تم الحذف ✓'); loadData(); })
+        .catch(function(e) { showToast('خطأ: ' + e.message); });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
